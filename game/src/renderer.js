@@ -18,14 +18,14 @@ export class Renderer {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     // Lighting: a warm key, a cool fill and a sky/ground hemisphere term.
-    this.scene.add(new THREE.AmbientLight(0x9fb0c8, 0.55));
-    this.sun = new THREE.DirectionalLight(0xffe6c4, 0.95);
+    this.scene.add(new THREE.AmbientLight(0xa8b8cc, 0.95));
+    this.sun = new THREE.DirectionalLight(0xffe6c4, 1.15);
     this.sun.position.set(24, 34, 18);
     this.scene.add(this.sun);
-    const fill = new THREE.DirectionalLight(0x7fb0d8, 0.35);
+    const fill = new THREE.DirectionalLight(0x8fc0e8, 0.5);
     fill.position.set(-20, -10, -16);
     this.scene.add(fill);
-    this.scene.add(new THREE.HemisphereLight(0xbfd6ff, 0x3a3020, 0.5));
+    this.scene.add(new THREE.HemisphereLight(0xd8e8ff, 0x5a4a30, 0.8));
 
     // Procedural block atlas
     this.atlas = createAtlasCanvas();

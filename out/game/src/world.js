@@ -90,16 +90,6 @@ export class World {
       }
     }
 
-    // ---- Central stair pillar so the ceiling face reads as part of the level.
-    for (let y = 2; y < H - 3; y++) {
-      const r = y < 8 ? 2 : 1;
-      for (let x = cx - r; x <= cx + r; x++) {
-        for (let z = cz - r; z <= cz + r; z++) {
-          this.set(x, y, z, y % 2 === 0 ? STONE : DIRT);
-        }
-      }
-    }
-
     // ---- A few trees for scale.
     const treeSpots = [[6, 6], [W - 7, 6], [6, D - 7], [W - 7, D - 7]];
     for (let i = 0; i < treeSpots.length; i++) {
@@ -142,7 +132,7 @@ export class World {
     this.turnstones.push({ x: eastX, y: midY, z: cz, face: 'east' });
 
     // ---- Beacon on a stepped brick ziggurat: the landmark you navigate back to.
-    const bx = cx + 3, bz = cz + 3;
+    const bx = cx, bz = cz;
     const gy = this.floorY(bx, bz);
     const tiers = [2, 1, 0];
     for (let t = 0; t < tiers.length; t++) {

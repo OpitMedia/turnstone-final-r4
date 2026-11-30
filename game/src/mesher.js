@@ -78,11 +78,11 @@ export function buildMesh(world) {
             const s2 = solid(nx + d2[0], ny + d2[1], nz + d2[2]);
             const cc = solid(nx + d1[0] + d2[0], ny + d1[1] + d2[1], nz + d1[2] + d2[2]);
             const ao = vertexAO(s1, s2, cc) / 3; // 0..1
-            let shade = 0.55 + 0.45 * ao;
+            let shade = 0.72 + 0.28 * ao;
             // faces facing away from the sky read a little darker
-            if (f === 3) shade *= 0.78;
-            if (f === 1 || f === 5) shade *= 0.9;
-            if (glow) shade = Math.min(1, shade + 0.35);
+            if (f === 3) shade *= 0.85;
+            if (f === 1 || f === 5) shade *= 0.94;
+            if (glow) shade = Math.min(1.12, shade + 0.3);
 
             colors.push(base[0] * shade, base[1] * shade, base[2] * shade);
           }

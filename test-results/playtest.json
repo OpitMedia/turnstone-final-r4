@@ -13,7 +13,7 @@
     {
       "name": "rendered frame is detailed",
       "ok": true,
-      "detail": "257250 bytes"
+      "detail": "449043 bytes"
     },
     {
       "name": "play begins and HUD shows",
@@ -28,12 +28,12 @@
     {
       "name": "WASD moves the player",
       "ok": true,
-      "detail": "moved 6.50 blocks"
+      "detail": "moved 5.67 blocks"
     },
     {
       "name": "gravity timer counts down",
       "ok": true,
-      "detail": "38417 -> 36867"
+      "detail": "38600 -> 36850"
     },
     {
       "name": "raycast finds a block",
@@ -53,7 +53,7 @@
     {
       "name": "frame loop runs",
       "ok": true,
-      "detail": "19.7 fps"
+      "detail": "17.3 fps"
     },
     {
       "name": "no page errors",

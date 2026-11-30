@@ -8,12 +8,13 @@ export function stageShot(name, game) {
   game.player.pitch = -0.12;
 
   const beacon = game.world.beaconPos;
+  const centre = [beacon.x + 0.5, beacon.y + 0.5, beacon.z + 0.5];
 
   if (name === 'title') {
     game.state = 'title';
     game.titleEl.classList.remove('hidden');
     game.hud.classList.remove('on');
-    game.freezeCamera = { pos: [6.5, 11.5, 6.5], target: [beacon.x + 0.5, beacon.y + 1, beacon.z + 0.5] };
+    game.freezeCamera = { pos: [5.5, 12.5, 5.5], target: centre };
     game.renderer.updateMesh(game.world);
     applyCamera(game);
     return;
@@ -28,7 +29,7 @@ export function stageShot(name, game) {
     game.collected = 2;
     game.gravityPhase = 0;
     game.gravityTimer = 32000;
-    game.freezeCamera = { pos: [8.5, 9.5, 6.5], target: [15, 7.5, 15] };
+    game.freezeCamera = { pos: [7.5, 10.5, 7.5], target: centre };
   }
 
   if (name === 'gravity') {
@@ -40,14 +41,17 @@ export function stageShot(name, game) {
     game.renderer.currentUp = [-1, 0, 0];
     game.player.pos = { x: 23.5, y: 10, z: 14.5 };
     game.collected = 3;
-    game.freezeCamera = { pos: [22.5, 10.5, 14.5], target: [3, 10.5, 14.5] };
+    game.freezeCamera = { pos: [24.5, 13.5, 14.5], target: [4, 8, 14.5] };
   }
 
   if (name === 'end') {
     game.collected = game.totalStones;
+    game.timeLeft = 101000;
     game.state = 'win';
-    game.freezeCamera = { pos: [12.5, 9.5, 12.5], target: [beacon.x + 0.5, beacon.y + 0.5, beacon.z + 0.5] };
+    game.freezeCamera = { pos: [9.5, 12, 9.5], target: centre };
+    applyCamera(game);
     game.showEnd(true);
+    return;
   }
 
   applyCamera(game);

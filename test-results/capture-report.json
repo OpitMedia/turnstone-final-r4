@@ -1,7 +1,7 @@
 [
   {
     "name": "1-title.jpg",
-    "bytes": 65763,
+    "bytes": 117990,
     "viewport": [
       1280,
       720
@@ -10,7 +10,7 @@
   },
   {
     "name": "2-play.jpg",
-    "bytes": 36858,
+    "bytes": 160949,
     "viewport": [
       1280,
       720
@@ -19,7 +19,7 @@
   },
   {
     "name": "3-gravity.jpg",
-    "bytes": 32473,
+    "bytes": 153454,
     "viewport": [
       1280,
       720
@@ -28,7 +28,7 @@
   },
   {
     "name": "4-win.jpg",
-    "bytes": 31281,
+    "bytes": 49827,
     "viewport": [
       1280,
       720
