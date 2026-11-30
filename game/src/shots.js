@@ -39,9 +39,11 @@ export function stageShot(name, game) {
     game.player.setGravity([1, 0, 0]);
     game.renderer.setGravityRotation([1, 0, 0]);
     game.renderer.currentUp = [-1, 0, 0];
-    game.player.pos = { x: 23.5, y: 10, z: 14.5 };
+    game.player.pos = { x: 24.5, y: 9.5, z: 17 };
     game.collected = 3;
-    game.freezeCamera = { pos: [24.5, 13.5, 14.5], target: [4, 8, 14.5] };
+    // Look along the wall so the quarter-turn reads: the east wall is the floor,
+    // the old floor becomes the wall on the left.
+    game.freezeCamera = { pos: [24.6, 9.5, 18.5], target: [24.6, 9.5, 2.5] };
   }
 
   if (name === 'end') {

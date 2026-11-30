@@ -13,7 +13,7 @@
     {
       "name": "rendered frame is detailed",
       "ok": true,
-      "detail": "449043 bytes"
+      "detail": "465443 bytes"
     },
     {
       "name": "play begins and HUD shows",
@@ -28,17 +28,17 @@
     {
       "name": "WASD moves the player",
       "ok": true,
-      "detail": "moved 5.67 blocks"
+      "detail": "moved 8.66 blocks"
     },
     {
       "name": "gravity timer counts down",
       "ok": true,
-      "detail": "38600 -> 36850"
+      "detail": "37851 -> 35884"
     },
     {
       "name": "raycast finds a block",
       "ok": true,
-      "detail": "block at 14,19,14"
+      "detail": "block at 14,10,14"
     },
     {
       "name": "turnstones exist in world",
@@ -53,7 +53,7 @@
     {
       "name": "frame loop runs",
       "ok": true,
-      "detail": "17.3 fps"
+      "detail": "18.0 fps"
     },
     {
       "name": "no page errors",
