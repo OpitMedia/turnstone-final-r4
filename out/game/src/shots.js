@@ -14,7 +14,7 @@ export function stageShot(name, game) {
     game.state = 'title';
     game.titleEl.classList.remove('hidden');
     game.hud.classList.remove('on');
-    game.freezeCamera = { pos: [5.5, 12.5, 5.5], target: centre };
+    game.freezeCamera = { pos: [20.5, 13.5, 20.5], target: [centre[0], centre[1] - 1.5, centre[2]] };
     game.renderer.updateMesh(game.world);
     applyCamera(game);
     return;

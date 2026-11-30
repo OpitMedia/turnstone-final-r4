@@ -1,4 +1,4 @@
-import * as THREE from '../vendor/three.module.js';
+import * as THREE from '../vendor/three.min.js';
 import { buildMesh } from './mesher.js';
 import { createAtlasCanvas } from './atlas.js';
 
