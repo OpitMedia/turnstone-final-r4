@@ -1,6 +1,7 @@
 import { World } from './world.js';
 import { Renderer } from './renderer.js';
 import { Input } from './input.js';
+import { Audio } from './audio.js';
 import { Player } from './player.js';
 import { GRAVITY_DIRS, GRAVITY_CYCLE_MS, GRAVITY_TRANSITION_MS, SEED_COUNT, AIR, TURNSTONE, BEACON, STONE, DIRT, GRASS, WOOD } from './config.js';
 
@@ -15,6 +16,7 @@ export class Game {
     this.renderer = new Renderer(canvas);
     this.input = new Input(canvas);
     this.player = new Player(this.world);
+    this.audio = new Audio();
 
     this.state = 'title'; // title, play, win, lose
     this.collected = 0;
@@ -40,6 +42,8 @@ export class Game {
     if (this.shot) {
       this.buildForShot(this.shot);
     }
+    // Init audio on first click
+    document.addEventListener('click', () => this.audio.init(), { once: true });
   }
 
   setupUI() {
@@ -101,6 +105,7 @@ export class Game {
       this.updatePlay(dt);
     }
 
+    this.renderer.update(dt);
     this.renderer.render();
     requestAnimationFrame(this.loop);
 
@@ -137,6 +142,7 @@ export class Game {
       this.world.set(px, py, pz, AIR);
       this.collected++;
       this.renderer.updateMesh(this.world);
+      this.audio.collect();
     }
 
     // Check win
@@ -145,6 +151,7 @@ export class Game {
       if (bp && Math.abs(px - bp.x) < 2 && Math.abs(py - bp.y) < 2 && Math.abs(pz - bp.z) < 2) {
         this.state = 'win';
         this.showEnd(true);
+        this.audio.win();
       }
     }
 
@@ -152,6 +159,7 @@ export class Game {
     if (this.player.fell) {
       this.state = 'lose';
       this.showEnd(false);
+      this.audio.lose();
     }
 
     // Mining
@@ -163,6 +171,7 @@ export class Game {
         if (id !== 0 && id !== BEACON) {
           this.world.set(b.x, b.y, b.z, AIR);
           this.renderer.updateMesh(this.world);
+          this.audio.mine();
           // Add to inventory
           if (this.player.inventory[id] === undefined) this.player.inventory[id] = 0;
           this.player.inventory[id]++;
@@ -181,6 +190,7 @@ export class Game {
           this.world.set(p.x, p.y, p.z, blockType);
           this.player.inventory[blockType]--;
           this.renderer.updateMesh(this.world);
+          this.audio.place();
         }
       }
     }
@@ -199,6 +209,7 @@ export class Game {
     this.renderer.setGravityRotation(dir);
     this.gravityRotating = true;
     this.gravityTransition = GRAVITY_TRANSITION_MS;
+    this.audio.gravity();
     // Rebuild mesh? No, world doesn't change, just gravity
   }
 

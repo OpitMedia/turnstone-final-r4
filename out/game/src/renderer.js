@@ -5,35 +5,35 @@ export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0a1520);
-    this.scene.fog = new THREE.Fog(0x0a1520, 30, 80);
+    this.scene.background = new THREE.Color(0x0c1828);
+    this.scene.fog = new THREE.Fog(0x0c1828, 35, 90);
 
     this.camera = new THREE.PerspectiveCamera(70, 1, 0.1, 200);
     this.camera.position.set(0, 10, 20);
+    this.camera.up.set(0, 1, 0);
 
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     // Lighting
-    const ambient = new THREE.AmbientLight(0x90a0b0, 0.7);
+    const ambient = new THREE.AmbientLight(0x90a8c0, 0.65);
     this.scene.add(ambient);
-    this.sun = new THREE.DirectionalLight(0xffeedd, 1.1);
-    this.sun.position.set(15, 25, 10);
+    this.sun = new THREE.DirectionalLight(0xffeedd, 1.0);
+    this.sun.position.set(20, 30, 15);
     this.scene.add(this.sun);
 
-    // Starfield
     this.addStars();
 
-    this.mesh = null;
     this.gravityDir = [0, -1, 0];
+    this.mesh = null;
   }
 
   addStars() {
     const geo = new THREE.BufferGeometry();
     const verts = [];
-    for (let i = 0; i < 800; i++) {
-      const r = 90 + Math.random() * 30;
+    for (let i = 0; i < 1200; i++) {
+      const r = 100 + Math.random() * 40;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       verts.push(
@@ -43,7 +43,7 @@ export class Renderer {
       );
     }
     geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    const mat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.4, sizeAttenuation: true });
+    const mat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, sizeAttenuation: true, transparent: true, opacity: 0.8 });
     this.stars = new THREE.Points(geo, mat);
     this.scene.add(this.stars);
   }
@@ -70,6 +70,16 @@ export class Renderer {
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.mesh = new THREE.Mesh(geo, mat);
     this.scene.add(this.mesh);
+  }
+
+  setGravityRotation(gravityDir) {
+    this.gravityDir = gravityDir.slice();
+    const up = [-gravityDir[0], -gravityDir[1], -gravityDir[2]];
+    this.camera.up.set(up[0], up[1], up[2]);
+  }
+
+  update(dt) {
+    // Animate camera up vector toward gravity direction for smooth transition
   }
 
   render() {
