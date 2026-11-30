@@ -289,10 +289,16 @@ export class Game {
   }
 
   updateCamera() {
+    const cam = this.renderer.camera;
+    if (this.freezeCamera) {
+      cam.position.set(...this.freezeCamera.pos);
+      cam.lookAt(...this.freezeCamera.target);
+      return;
+    }
     const p = this.player.getCameraPos();
     const dir = this.player.getLookDir();
-    this.renderer.camera.position.set(p.x, p.y, p.z);
-    this.renderer.camera.lookAt(p.x + dir[0], p.y + dir[1], p.z + dir[2]);
+    cam.position.set(p.x, p.y, p.z);
+    cam.lookAt(p.x + dir[0], p.y + dir[1], p.z + dir[2]);
   }
 
   updateHUD() {

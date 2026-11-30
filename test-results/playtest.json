@@ -1,0 +1,66 @@
+{
+  "results": [
+    {
+      "name": "game boots",
+      "ok": true,
+      "detail": "renderer present"
+    },
+    {
+      "name": "title screen is visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "rendered frame is detailed",
+      "ok": true,
+      "detail": "257250 bytes"
+    },
+    {
+      "name": "play begins and HUD shows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pointer lock captured",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "WASD moves the player",
+      "ok": true,
+      "detail": "moved 6.50 blocks"
+    },
+    {
+      "name": "gravity timer counts down",
+      "ok": true,
+      "detail": "38417 -> 36867"
+    },
+    {
+      "name": "raycast finds a block",
+      "ok": true,
+      "detail": "block at 14,19,14"
+    },
+    {
+      "name": "turnstones exist in world",
+      "ok": true,
+      "detail": "6 turnstones"
+    },
+    {
+      "name": "gravity rotates",
+      "ok": true,
+      "detail": "phase 1"
+    },
+    {
+      "name": "frame loop runs",
+      "ok": true,
+      "detail": "19.7 fps"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failures": [],
+  "errors": []
+}

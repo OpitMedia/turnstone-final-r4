@@ -1,0 +1,38 @@
+[
+  {
+    "name": "1-title.jpg",
+    "bytes": 65763,
+    "viewport": [
+      1280,
+      720
+    ],
+    "query": "?shot=title&seed=7"
+  },
+  {
+    "name": "2-play.jpg",
+    "bytes": 36858,
+    "viewport": [
+      1280,
+      720
+    ],
+    "query": "?shot=play&seed=7"
+  },
+  {
+    "name": "3-gravity.jpg",
+    "bytes": 32473,
+    "viewport": [
+      1280,
+      720
+    ],
+    "query": "?shot=gravity&seed=7"
+  },
+  {
+    "name": "4-win.jpg",
+    "bytes": 31281,
+    "viewport": [
+      1280,
+      720
+    ],
+    "query": "?shot=end&seed=7"
+  }
+]

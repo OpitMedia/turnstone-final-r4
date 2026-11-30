@@ -1,4 +1,4 @@
-import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, SEED_COUNT } from './config.js';
+import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK, SEED_COUNT } from './config.js';
 
 // TURNSTONE world: a hollow stone cube. The inside is a terraced island floor,
 // and six turnstones sit on four different faces (floor, ceiling, west wall,
@@ -62,8 +62,10 @@ export class World {
           const edgeZ = z < 2 || z >= D - 2;
           const edgeY = y < 2 || y >= H - 2;
           if (edgeX || edgeZ || edgeY) {
-            // interior floor is one block lower than the shell bottom
-            this.set(x, y, z, STONE);
+            // Banded shell: the worked brick courses make the cube read as built.
+            const inner = (x === 1 || x === W - 2 || z === 1 || z === D - 2 || y === 1 || y === H - 2);
+            const band = ((y % 6) + 6) % 6 < 2;
+            this.set(x, y, z, inner && band ? BRICK : STONE);
           }
         }
       }
@@ -139,10 +141,50 @@ export class World {
     this.set(eastX, midY, cz, TURNSTONE);
     this.turnstones.push({ x: eastX, y: midY, z: cz, face: 'east' });
 
-    // ---- Beacon on a small plinth at the centre floor.
-    const by = this.floorY(cx + 3, cz + 3) + 1;
-    this.set(cx + 3, by, cz + 3, BEACON);
-    this.beaconPos = { x: cx + 3, y: by, z: cz + 3 };
+    // ---- Beacon on a stepped brick ziggurat: the landmark you navigate back to.
+    const bx = cx + 3, bz = cz + 3;
+    const gy = this.floorY(bx, bz);
+    const tiers = [2, 1, 0];
+    for (let t = 0; t < tiers.length; t++) {
+      const half = tiers[t];
+      const ty = gy + 1 + t;
+      for (let x = bx - half; x <= bx + half; x++) {
+        for (let z = bz - half; z <= bz + half; z++) {
+          for (let y = gy + 1; y <= ty; y++) this.set(x, y, z, BRICK);
+        }
+      }
+    }
+    const by = gy + 4;
+    this.set(bx, by, bz, BEACON);
+    this.beaconPos = { x: bx, y: by, z: bz };
+
+    // ---- Four brick pillars at the corners give the interior vertical scale.
+    for (const [px, pz] of [[4, 4], [W - 5, 4], [4, D - 5], [W - 5, D - 5]]) {
+      for (let y = 2; y < H - 2; y++) this.set(px, y, pz, BRICK);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        this.set(px + dx, H - 3, pz + dz, BRICK);
+      }
+    }
+
+    // ---- Arched alcoves carved into the west and east walls.
+    for (const wx of [2, W - 3]) {
+      const inward = wx === 2 ? 1 : -1;
+      for (let y = 5; y <= 12; y++) {
+        for (let z = cz - 2; z <= cz + 2; z++) {
+          const arch = Math.abs(z - cz) <= (y <= 9 ? 2 : 12 - y);
+          if (arch) {
+            if (this.get(wx, y, z) !== TURNSTONE) this.set(wx, y, z, AIR);
+            if (this.get(wx + inward, y, z) !== TURNSTONE) this.set(wx + inward, y, z, AIR);
+          }
+        }
+      }
+      // brick surround
+      for (let y = 4; y <= 13; y++) {
+        for (let z = cz - 3; z <= cz + 3; z++) {
+          if (this.get(wx, y, z) === STONE) this.set(wx, y, z, BRICK);
+        }
+      }
+    }
 
     // Validate every stone is a real, reachable-in-air cell.
     this.turnstones = this.turnstones.filter((t) => this.get(t.x, t.y, t.z) === TURNSTONE);

@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import { buildMesh } from './mesher.js';
+import { createAtlasCanvas } from './atlas.js';
 
 export class Renderer {
   constructor(canvas) {
@@ -16,12 +17,24 @@ export class Renderer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0x90a8c0, 0.65);
-    this.scene.add(ambient);
-    this.sun = new THREE.DirectionalLight(0xffeedd, 1.0);
-    this.sun.position.set(20, 30, 15);
+    // Lighting: a warm key, a cool fill and a sky/ground hemisphere term.
+    this.scene.add(new THREE.AmbientLight(0x9fb0c8, 0.55));
+    this.sun = new THREE.DirectionalLight(0xffe6c4, 0.95);
+    this.sun.position.set(24, 34, 18);
     this.scene.add(this.sun);
+    const fill = new THREE.DirectionalLight(0x7fb0d8, 0.35);
+    fill.position.set(-20, -10, -16);
+    this.scene.add(fill);
+    this.scene.add(new THREE.HemisphereLight(0xbfd6ff, 0x3a3020, 0.5));
+
+    // Procedural block atlas
+    this.atlas = createAtlasCanvas();
+    this.texture = new THREE.CanvasTexture(this.atlas);
+    this.texture.magFilter = THREE.NearestFilter;
+    this.texture.minFilter = THREE.NearestFilter;
+    this.texture.generateMipmaps = false;
+    this.texture.flipY = false;
+    if ('colorSpace' in this.texture) this.texture.colorSpace = THREE.SRGBColorSpace;
 
     this.addStars();
 
@@ -62,15 +75,15 @@ export class Renderer {
       this.mesh.geometry.dispose();
       this.mesh.material.dispose();
     }
-    const { positions, normals, colors, indices } = buildMesh(world);
+    const { positions, normals, colors, uvs, indices } = buildMesh(world);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     geo.setIndex(indices);
     geo.computeBoundingSphere();
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    mat.flatShading = true;
+    const mat = new THREE.MeshLambertMaterial({ map: this.texture, vertexColors: true });
     this.mesh = new THREE.Mesh(geo, mat);
     this.scene.add(this.mesh);
   }
