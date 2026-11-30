@@ -1,4 +1,4 @@
-import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, WATER, WATER_LEVEL } from './config.js';
+import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, WATER, WATER_LEVEL, SEED_COUNT } from './config.js';
 
 export class World {
   constructor(seed = 7) {
