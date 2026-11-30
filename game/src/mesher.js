@@ -1,4 +1,4 @@
-import { BLOCKS, isOpaque, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK } from './config.js';
+import { BLOCKS, isOpaque, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK, BEDROCK } from './config.js';
 import { TILES, tileUV } from './atlas.js';
 
 // Face order: +X, -X, +Y, -Y, +Z, -Z
@@ -24,6 +24,7 @@ function tileFor(id, faceIndex) {
     case TURNSTONE: return TILES.turnstone;
     case BEACON: return TILES.beacon;
     case BRICK: return TILES.brick;
+    case BEDROCK: return TILES.bedrock;
     default: return TILES.stone;
   }
 }

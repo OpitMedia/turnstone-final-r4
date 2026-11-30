@@ -103,9 +103,9 @@ export class Renderer {
     const bp = world.beaconPos;
     if (bp) {
       const height = world.H - bp.y;
-      const geoBeam = new THREE.CylinderGeometry(0.55, 0.75, height, 10, 1, true);
+      const geoBeam = new THREE.CylinderGeometry(0.28, 0.5, height, 10, 1, true);
       const matBeam = new THREE.MeshBasicMaterial({
-        color: 0x8fe6ff, transparent: true, opacity: 0.16,
+        color: 0x8fe6ff, transparent: true, opacity: 0.10,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
       });
       this.beam = new THREE.Mesh(geoBeam, matBeam);

@@ -5,7 +5,7 @@ import { Audio } from './audio.js';
 import { Player } from './player.js';
 import {
   GRAVITY_DIRS, GRAVITY_CYCLE_MS, GRAVITY_TRANSITION_MS, RUN_MS,
-  AIR, TURNSTONE, BEACON, STONE, DIRT, GRASS, WOOD, SAND, BLOCKS,
+  AIR, TURNSTONE, BEACON, STONE, DIRT, GRASS, WOOD, SAND, BEDROCK, BLOCKS,
 } from './config.js';
 
 const GRAB = { 1: 'Stone', 2: 'Dirt', 3: 'Wood', 4: 'Grass' };
@@ -216,7 +216,7 @@ export class Game {
     if (!hit.hit) return;
     const { x, y, z } = hit.block;
     const id = this.world.get(x, y, z);
-    if (id === AIR || id === BEACON || id === TURNSTONE) return;
+    if (id === AIR || id === BEACON || id === TURNSTONE || id === BEDROCK) return;
     this.world.set(x, y, z, AIR);
     this.dirtyMesh = true;
     this.mineCooldown = 180;

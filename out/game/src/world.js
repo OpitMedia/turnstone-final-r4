@@ -1,4 +1,4 @@
-import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK, SEED_COUNT } from './config.js';
+import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK, BEDROCK, SEED_COUNT } from './config.js';
 
 // TURNSTONE world: a hollow stone cube. The inside is a terraced island floor,
 // and six turnstones sit on four different faces (floor, ceiling, west wall,
@@ -63,9 +63,11 @@ export class World {
           const edgeY = y < 2 || y >= H - 2;
           if (edgeX || edgeZ || edgeY) {
             // Banded shell: the worked brick courses make the cube read as built.
+            const outer = (x === 0 || x === W - 1 || z === 0 || z === D - 1 || y === 0 || y === H - 1);
             const inner = (x === 1 || x === W - 2 || z === 1 || z === D - 2 || y === 1 || y === H - 2);
             const band = ((y % 6) + 6) % 6 < 2;
-            this.set(x, y, z, inner && band ? BRICK : STONE);
+            // The outermost course is bedrock: the cube is sealed, not diggable.
+            this.set(x, y, z, outer ? BEDROCK : inner && band ? BRICK : STONE);
           }
         }
       }

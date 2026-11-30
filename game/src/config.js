@@ -14,6 +14,7 @@ export const TURNSTONE = 7;  // collectible
 export const BEACON = 8;     // goal
 export const WATER = 9;
 export const BRICK = 10;     // worked stone for the cube's architecture
+export const BEDROCK = 11;   // the sealed outer shell, unbreakable
 
 export const BLOCKS = {
   [STONE]:     { name: 'Stone',     color: [0.48, 0.46, 0.44], opaque: true },
@@ -26,6 +27,7 @@ export const BLOCKS = {
   [BEACON]:    { name: 'Beacon',    color: [0.30, 0.70, 0.90], opaque: true, glow: true },
   [WATER]:     { name: 'Water',     color: [0.20, 0.45, 0.75], opaque: false },
   [BRICK]:     { name: 'Brick',     color: [0.62, 0.58, 0.50], opaque: true },
+  [BEDROCK]:   { name: 'Bedrock',   color: [0.34, 0.34, 0.36], opaque: true },
 };
 
 export const isOpaque = (id) => !!BLOCKS[id]?.opaque;
