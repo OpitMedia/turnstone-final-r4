@@ -47,5 +47,3 @@ for (const shot of shots) {
 writeFileSync(new URL('../test-results/capture-report.json', import.meta.url), JSON.stringify(report, null, 2));
 await browser.close();
 console.log('capture complete');
-EOF
-echo "created"

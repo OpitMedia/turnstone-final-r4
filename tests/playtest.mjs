@@ -109,5 +109,3 @@ if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
-EOF
-echo "created"
