@@ -38,6 +38,17 @@ export class Renderer {
 
     this.addStars();
 
+    // Outline of the block under the crosshair.
+    const box = new THREE.BoxGeometry(1.004, 1.004, 1.004);
+    this.highlight = new THREE.LineSegments(
+      new THREE.EdgesGeometry(box),
+      new THREE.LineBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.85 })
+    );
+    this.highlight.visible = false;
+    this.scene.add(this.highlight);
+
+    this.beam = null;
+
     this.gravityDir = [0, -1, 0];
     this.currentUp = [0, 1, 0];
     this.targetUp = [0, 1, 0];
@@ -86,6 +97,27 @@ export class Renderer {
     const mat = new THREE.MeshLambertMaterial({ map: this.texture, vertexColors: true });
     this.mesh = new THREE.Mesh(geo, mat);
     this.scene.add(this.mesh);
+
+    // A soft light column above the beacon: the landmark you navigate by.
+    if (this.beam) { this.scene.remove(this.beam); this.beam.geometry.dispose(); this.beam.material.dispose(); this.beam = null; }
+    const bp = world.beaconPos;
+    if (bp) {
+      const height = world.H - bp.y;
+      const geoBeam = new THREE.CylinderGeometry(0.55, 0.75, height, 10, 1, true);
+      const matBeam = new THREE.MeshBasicMaterial({
+        color: 0x8fe6ff, transparent: true, opacity: 0.16,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+      });
+      this.beam = new THREE.Mesh(geoBeam, matBeam);
+      this.beam.position.set(bp.x + 0.5, bp.y + height / 2, bp.z + 0.5);
+      this.scene.add(this.beam);
+    }
+  }
+
+  setHighlight(block) {
+    if (!block) { this.highlight.visible = false; return; }
+    this.highlight.visible = true;
+    this.highlight.position.set(block.x + 0.5, block.y + 0.5, block.z + 0.5);
   }
 
   setGravityRotation(gravityDir) {

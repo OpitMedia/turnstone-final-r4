@@ -100,6 +100,7 @@ export class Game {
       this.state = 'title';
       this.titleEl.classList.remove('hidden');
       this.hud.classList.remove('on');
+      this.renderer.setHighlight(null);
     }
     this.renderer.updateMesh(this.world);
     this.renderHotbar();
@@ -163,6 +164,10 @@ export class Game {
       this.audio.lose();
       return;
     }
+
+    // Crosshair highlight
+    const aim = this.input.locked ? this.player.raycast(this.world) : { hit: false };
+    this.renderer.setHighlight(aim.hit ? aim.block : null);
 
     // Mining / placing with cooldowns
     this.mineCooldown = Math.max(0, this.mineCooldown - dt * 1000);
@@ -347,6 +352,7 @@ export class Game {
   }
 
   showEnd(win) {
+    this.renderer.setHighlight(null);
     this.hud.classList.remove('on');
     this.endEl.classList.remove('hidden');
     const title = document.getElementById('endtitle');
