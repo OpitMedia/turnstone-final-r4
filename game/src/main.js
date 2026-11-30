@@ -18,6 +18,10 @@ try {
 
 window.__turnstone = game;
 
+// Hide loading screen
+const loading = document.getElementById('loading');
+if (loading) loading.classList.add('hidden');
+
 if (shot) {
   stageShot(shot, game);
 }
