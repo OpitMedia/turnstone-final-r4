@@ -1,0 +1,11 @@
+{
+  "name": "turnstone",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A voxel sandbox where gravity turns. Built for make.fun's Make Minecraft bounty.",
+  "type": "module",
+  "scripts": {
+    "serve": "node serve.ts",
+    "build": "mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts"
+  }
+}
