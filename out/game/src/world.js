@@ -1,4 +1,4 @@
-import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK, BEDROCK, SEED_COUNT } from './config.js';
+import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK, BEDROCK, WATER, CRYSTAL, SEED_COUNT } from './config.js';
 
 // TURNSTONE world: a hollow stone cube. The inside is a terraced island floor,
 // and six turnstones sit on four different faces (floor, ceiling, west wall,
@@ -90,6 +90,47 @@ export class World {
         // clear anything above the terrain inside the box
         for (let y = top + 1; y < H - 2; y++) this.set(x, y, z, AIR);
       }
+    }
+
+    // ---- A shallow pond: carve a basin, sand the shore, fill with water.
+    {
+      const px = cx - 7, pz = cz + 6, r = 3;
+      for (let x = px - r; x <= px + r; x++) {
+        for (let z = pz - r; z <= pz + r; z++) {
+          const d = Math.hypot(x - px, z - pz);
+          if (d > r) continue;
+          if (x < 3 || x >= W - 3 || z < 3 || z >= D - 3) continue;
+          const top = this.floorY(x, z);
+          const depth = d < r - 1 ? 2 : 1;
+          for (let k = 0; k < depth; k++) this.set(x, top - k, z, AIR);
+          this.set(x, top - depth, z, SAND);
+          if (d >= r - 1) this.set(x, top, z, SAND);
+          else this.set(x, top, z, WATER);
+        }
+      }
+    }
+
+    // ---- Crystal growths against the walls: colour and light in the corners.
+    const clusters = [[5, cz - 6], [W - 6, cz + 6], [cx - 6, 5], [cx + 6, D - 6], [5, D - 7]];
+    for (const [gx, gz] of clusters) {
+      const base = this.floorY(gx, gz) + 1;
+      const h = 2 + Math.floor(this.rng(gx * 17 + gz * 29 + this.seed) * 3);
+      for (let k = 0; k < h; k++) {
+        if (this.get(gx, base + k, gz) === AIR) this.set(gx, base + k, gz, CRYSTAL);
+      }
+      for (const [dx, dz] of [[1, 0], [0, 1]]) {
+        if (this.rng((gx + dx) * 31 + gz * 13 + this.seed) > 0.5 && this.get(gx + dx, base, gz + dz) === AIR) {
+          this.set(gx + dx, base, gz + dz, CRYSTAL);
+        }
+      }
+    }
+
+    // ---- Boulders for silhouette and platforming.
+    for (const [bx2, bz2] of [[cx + 7, cz - 7], [cx - 8, cz - 8], [cx + 8, cz + 8]]) {
+      const base = this.floorY(bx2, bz2);
+      this.set(bx2, base + 1, bz2, STONE);
+      if (bx2 + 1 < W - 3) this.set(bx2 + 1, base + 1, bz2, STONE);
+      this.set(bx2, base + 2, bz2, STONE);
     }
 
     // ---- A few trees for scale.

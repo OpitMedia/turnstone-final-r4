@@ -1,4 +1,4 @@
-import { BLOCKS, isOpaque, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK, BEDROCK } from './config.js';
+import { BLOCKS, isOpaque, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, BRICK, BEDROCK, CRYSTAL } from './config.js';
 import { TILES, tileUV } from './atlas.js';
 
 // Face order: +X, -X, +Y, -Y, +Z, -Z
@@ -25,6 +25,7 @@ function tileFor(id, faceIndex) {
     case BEACON: return TILES.beacon;
     case BRICK: return TILES.brick;
     case BEDROCK: return TILES.bedrock;
+    case CRYSTAL: return TILES.crystal;
     default: return TILES.stone;
   }
 }
@@ -52,7 +53,7 @@ export function buildMesh(world) {
         const id = world.get(x, y, z);
         if (id === 0) continue;
         const base = BLOCKS[id]?.color || [0.5, 0.5, 0.5];
-        const glow = id === TURNSTONE || id === BEACON;
+        const glow = id === TURNSTONE || id === BEACON || id === CRYSTAL;
 
         for (let f = 0; f < 6; f++) {
           const face = FACES[f];
