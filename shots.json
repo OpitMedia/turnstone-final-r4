@@ -1,5 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=7" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=7" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=7" }
+  { "name": "1-title.jpg", "query": "?shot=title&seed=7", "shows": "the cover: the floating island at dawn behind the TURNSTONE title" },
+  { "name": "2-play.jpg", "query": "?shot=play&seed=7", "shows": "gameplay: mining and building with HUD showing gravity timer and turnstone count" },
+  { "name": "3-gravity.jpg", "query": "?shot=gravity&seed=7", "shows": "the twist: gravity rotated 90 degrees, world seen from sideways" },
+  { "name": "4-win.jpg", "query": "?shot=end&seed=7", "shows": "victory: all turnstones collected, beacon lit" }
 ]

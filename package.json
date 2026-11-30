@@ -2,10 +2,15 @@
   "name": "turnstone",
   "private": true,
   "version": "1.0.0",
-  "description": "A voxel sandbox where gravity turns. Built for make.fun's Make Minecraft bounty.",
+  "description": "Turnstone — a voxel sandbox where gravity turns every 40 seconds. Built with Freebuff for make.fun's Make Minecraft bounty.",
   "type": "module",
   "scripts": {
     "serve": "node serve.ts",
-    "build": "mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts"
+    "build": "mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts",
+    "capture": "xvfb-run -a node tools/capture.mjs",
+    "test": "xvfb-run -a node tests/playtest.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
   }
 }
