@@ -26,6 +26,8 @@ export class Renderer {
     this.addStars();
 
     this.gravityDir = [0, -1, 0];
+    this.currentUp = [0, 1, 0];
+    this.targetUp = [0, 1, 0];
     this.mesh = null;
   }
 
@@ -68,18 +70,25 @@ export class Renderer {
     geo.setIndex(indices);
     geo.computeBoundingSphere();
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    mat.flatShading = true;
     this.mesh = new THREE.Mesh(geo, mat);
     this.scene.add(this.mesh);
   }
 
   setGravityRotation(gravityDir) {
     this.gravityDir = gravityDir.slice();
-    const up = [-gravityDir[0], -gravityDir[1], -gravityDir[2]];
-    this.camera.up.set(up[0], up[1], up[2]);
+    this.targetUp = [-gravityDir[0], -gravityDir[1], -gravityDir[2]];
   }
 
   update(dt) {
-    // Animate camera up vector toward gravity direction for smooth transition
+    // Ease the camera's up vector toward the gravity-relative up so the
+    // quarter-turn reads as a turn rather than a jump cut.
+    const k = Math.min(1, dt * 3.5);
+    this.currentUp[0] += (this.targetUp[0] - this.currentUp[0]) * k;
+    this.currentUp[1] += (this.targetUp[1] - this.currentUp[1]) * k;
+    this.currentUp[2] += (this.targetUp[2] - this.currentUp[2]) * k;
+    const l = Math.hypot(this.currentUp[0], this.currentUp[1], this.currentUp[2]) || 1;
+    this.camera.up.set(this.currentUp[0] / l, this.currentUp[1] / l, this.currentUp[2] / l);
   }
 
   render() {

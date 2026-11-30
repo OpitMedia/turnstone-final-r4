@@ -37,6 +37,8 @@ export const GRAVITY_DIRS = [
 ];
 export const GRAVITY_CYCLE_MS = 40000;
 export const GRAVITY_TRANSITION_MS = 1200;
+// Three minutes to gather six stones and carry them back to the beacon.
+export const RUN_MS = 180000;
 
 // Player
 export const PLAYER = {

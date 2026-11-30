@@ -27,6 +27,8 @@
   #scorebox{position:absolute;right:24px;top:22px;width:190px;padding:12px 14px;text-align:right}
   #scorenum{font-size:28px;letter-spacing:.06em;font-weight:700;color:var(--gold)}
   #scorelabel{font-size:10px;letter-spacing:.18em;color:var(--sand-dim);margin-top:4px}
+  #runclock{font-size:15px;font-weight:700;letter-spacing:.12em;margin-top:8px;font-variant-numeric:tabular-nums}
+  #runlabel{font-size:9px;letter-spacing:.2em;color:var(--sand-dim);margin-top:2px}
 
   #hotbar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:5px}
   .slot{width:56px;height:60px;position:relative;background:rgba(11,18,32,.75);border:1px solid var(--line);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px}
@@ -78,7 +80,7 @@
 </style>
 </head>
 <body>
-<canvas id="game" tabindex="0" aria-label="Turnstone: a voxel sandbox where gravity turns."></canvas>
+<canvas id="game" tabindex="0" aria-label="Turnstone: a sealed voxel cube where gravity turns a quarter-turn every forty seconds."></canvas>
 
 <div id="hud">
   <div id="gravbox" class="panel">
@@ -93,6 +95,8 @@
     <div class="label">Turnstones</div>
     <div id="scorenum" class="num">0</div>
     <div id="scorelabel">COLLECTED 0/6</div>
+    <div id="runclock">03:00</div>
+    <div id="runlabel">TIME TO SEAL</div>
   </div>
 
   <div id="hotbar"></div>
@@ -105,12 +109,13 @@
     <div class="eyebrow">A voxel sandbox where gravity turns</div>
     <h1>TURNSTONE</h1>
     <div class="rule"></div>
-    <div class="sub">The world turns. So must you.</div>
+    <div class="sub">Every forty seconds, down moves.</div>
     <p class="blurb">
-      Every forty seconds <em>gravity rotates</em> — what was down becomes sideways, then up.
-      Blocks that lose their footing fall. <b>Build structures that survive the turn</b>, mine the
-      <b>turnstones</b> hidden across the island, and carry them to the beacon at the centre.
-      The twist is not scenery: it decides what a good build is.
+      A sealed stone cube. Every forty seconds <em>gravity turns a quarter-turn</em> — the floor
+      becomes the wall, then the ceiling. Loose sand pours toward the new down.
+      Six <b>turnstones</b> are set into four different faces of the cube; the ceiling ones only
+      reachable while gravity points <em>up</em>. Mine, build and climb, gather all six, and carry
+      them back to the beacon before the cube seals.
     </p>
     <div class="keys">
       <div><span class="kbd">WASD</span> move</div>
@@ -122,7 +127,7 @@
       <div><span class="kbd">E</span> collect turnstone</div>
       <div><span class="kbd">R</span> restart</div>
     </div>
-    <button class="cta" id="begin">Enter the island</button>
+    <button class="cta" id="begin">Enter the cube</button>
     <div id="best">Turnstones 0/6</div>
   </div>
   <div id="titlefoot">Built with Freebuff · make.fun</div>
@@ -134,7 +139,7 @@
     <div class="sub" id="endsub">The beacon is lit.</div>
     <div id="endscore">0</div>
     <div id="endstats"></div>
-    <button class="cta" id="again">Return to the island</button>
+    <button class="cta" id="again">Turn again</button>
     <div class="hint">or press R</div>
   </div>
 </div>

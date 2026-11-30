@@ -1,11 +1,15 @@
-import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, WATER, WATER_LEVEL, SEED_COUNT } from './config.js';
+import { WORLD, AIR, STONE, DIRT, GRASS, WOOD, LEAVES, SAND, TURNSTONE, BEACON, SEED_COUNT } from './config.js';
 
+// TURNSTONE world: a hollow stone cube. The inside is a terraced island floor,
+// and six turnstones sit on four different faces (floor, ceiling, west wall,
+// east wall). Gravity turns a quarter-turn every 40 seconds, so the only way to
+// reach a ceiling or wall stone is to wait for gravity to make that face "down".
 export class World {
   constructor(seed = 7) {
     this.seed = seed;
     this.W = WORLD.W; this.H = WORLD.H; this.D = WORLD.D;
     this.data = new Uint8Array(this.W * this.H * this.D);
-    this.turnstones = []; // positions of collectible turnstones
+    this.turnstones = [];
     this.beaconPos = null;
     this.generate();
   }
@@ -25,7 +29,6 @@ export class World {
     if (i >= 0) this.data[i] = id;
   }
 
-  // Simple seeded PRNG
   rng(s) {
     let t = (s + 0x6D2B79F5) | 0;
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -33,118 +36,136 @@ export class World {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
-  noise(x, z, scale = 0.08) {
-    // Simple value noise
+  noise(x, z, scale = 0.12) {
     const ix = Math.floor(x * scale);
     const iz = Math.floor(z * scale);
-    return this.rng(ix * 374761393 + iz * 668265263 + this.seed * 982451653);
+    const fx = x * scale - ix, fz = z * scale - iz;
+    const a = this.rng(ix * 374761393 + iz * 668265263 + this.seed * 982451653);
+    const b = this.rng((ix + 1) * 374761393 + iz * 668265263 + this.seed * 982451653);
+    const c = this.rng(ix * 374761393 + (iz + 1) * 668265263 + this.seed * 982451653);
+    const d = this.rng((ix + 1) * 374761393 + (iz + 1) * 668265263 + this.seed * 982451653);
+    const sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+    return (a * (1 - sx) + b * sx) * (1 - sz) + (c * (1 - sx) + d * sx) * sz;
   }
 
   generate() {
-    // Fill with air
     this.data.fill(0);
+    this.turnstones = [];
+    const { W, H, D } = this;
+    const cx = Math.floor(W / 2), cz = Math.floor(D / 2);
 
-    // Terrain: floating island
-    const cx = Math.floor(this.W / 2);
-    const cz = Math.floor(this.D / 2);
-    const radius = 9;
-
-    for (let x = 0; x < this.W; x++) {
-      for (let z = 0; z < this.D; z++) {
-        const dx = x - cx;
-        const dz = z - cz;
-        const dist = Math.sqrt(dx * dx + dz * dz);
-        if (dist > radius) continue;
-
-        // Height from noise
-        const h = this.noise(x, z, 0.12);
-        const baseH = Math.floor(6 + h * 4 - dist * 0.3);
-        const maxY = Math.max(2, Math.min(baseH, this.H - 2));
-
-        for (let y = 0; y <= maxY; y++) {
-          if (y === maxY) {
-            this.set(x, y, z, GRASS);
-          } else if (y > maxY - 3) {
-            this.set(x, y, z, DIRT);
-          } else {
+    // ---- Shell: a two-block stone cube around the play space.
+    for (let x = 0; x < W; x++) {
+      for (let y = 0; y < H; y++) {
+        for (let z = 0; z < D; z++) {
+          const edgeX = x < 2 || x >= W - 2;
+          const edgeZ = z < 2 || z >= D - 2;
+          const edgeY = y < 2 || y >= H - 2;
+          if (edgeX || edgeZ || edgeY) {
+            // interior floor is one block lower than the shell bottom
             this.set(x, y, z, STONE);
           }
         }
+      }
+    }
 
-        // Add some sand near edges
-        if (dist > radius - 2 && this.rng(x * 100 + z * 1000 + this.seed) > 0.6) {
-          this.set(x, maxY, z, SAND);
+    // ---- Terraced island floor inside the cube.
+    const floorTop = 6;
+    for (let x = 2; x < W - 2; x++) {
+      for (let z = 2; z < D - 2; z++) {
+        const dx = x - cx, dz = z - cz;
+        const dist = Math.hypot(dx, dz);
+        const n = this.noise(x, z, 0.13);
+        const h = floorTop + Math.floor((n - 0.5) * 4) - Math.floor(dist * 0.06);
+        const top = Math.max(2, Math.min(h, H - 6));
+        for (let y = 1; y <= top; y++) {
+          if (y === top) this.set(x, y, z, dist > 9 ? SAND : GRASS);
+          else if (y > top - 3) this.set(x, y, z, DIRT);
+          else this.set(x, y, z, STONE);
+        }
+        // clear anything above the terrain inside the box
+        for (let y = top + 1; y < H - 2; y++) this.set(x, y, z, AIR);
+      }
+    }
+
+    // ---- Central stair pillar so the ceiling face reads as part of the level.
+    for (let y = 2; y < H - 3; y++) {
+      const r = y < 8 ? 2 : 1;
+      for (let x = cx - r; x <= cx + r; x++) {
+        for (let z = cz - r; z <= cz + r; z++) {
+          this.set(x, y, z, y % 2 === 0 ? STONE : DIRT);
         }
       }
     }
 
-    // Add trees
-    for (let i = 0; i < 8; i++) {
-      const tx = cx + Math.floor((this.rng(i * 7 + this.seed) - 0.5) * 12);
-      const tz = cz + Math.floor((this.rng(i * 13 + this.seed) - 0.5) * 12);
-      if (tx < 1 || tx >= this.W - 1 || tz < 1 || tz >= this.D - 1) continue;
-      let ty = -1;
-      for (let y = this.H - 1; y >= 0; y--) {
-        if (this.get(tx, y, tz) !== AIR) { ty = y + 1; break; }
-      }
-      if (ty < 0 || ty + 4 >= this.H) continue;
-      // Trunk
+    // ---- A few trees for scale.
+    const treeSpots = [[6, 6], [W - 7, 6], [6, D - 7], [W - 7, D - 7]];
+    for (let i = 0; i < treeSpots.length; i++) {
+      const [tx, tz] = treeSpots[i];
+      const ty = this.floorY(tx, tz) + 1;
+      if (ty + 4 >= H - 2) continue;
       for (let h = 0; h < 3; h++) this.set(tx, ty + h, tz, WOOD);
-      // Leaves
       for (let lx = -1; lx <= 1; lx++) {
         for (let lz = -1; lz <= 1; lz++) {
-          for (let ly = 2; ly <= 4; ly++) {
-            if (lx === 0 && lz === 0 && ly === 2) continue;
+          for (let ly = 2; ly <= 3; ly++) {
+            if (lx === 0 && lz === 0) continue;
             const bx = tx + lx, by = ty + ly, bz = tz + lz;
-            if (bx >= 0 && bx < this.W && by >= 0 && by < this.H && bz >= 0 && bz < this.D) {
-              if (this.get(bx, by, bz) === AIR) this.set(bx, by, bz, LEAVES);
-            }
+            if (this.get(bx, by, bz) === AIR) this.set(bx, by, bz, LEAVES);
           }
         }
       }
+      this.set(tx, ty + 4, tz, LEAVES);
     }
 
-    // Place turnstones (collectibles) on the surface
-    let placed = 0;
-    for (let attempt = 0; attempt < 100 && placed < SEED_COUNT; attempt++) {
-      const x = Math.floor(this.rng(attempt * 31 + this.seed) * (this.W - 4)) + 2;
-      const z = Math.floor(this.rng(attempt * 37 + this.seed) * (this.D - 4)) + 2;
-      let y = -1;
-      for (let yy = this.H - 1; yy >= 0; yy--) {
-        if (this.get(x, yy, z) !== AIR) { y = yy + 1; break; }
-      }
-      if (y < 1 || y >= this.H - 1) continue;
-      if (this.get(x, y, z) !== AIR) continue;
+    // ---- Six turnstones across four faces of the cube.
+    // Floor stones (gravity down)
+    const floorSpots = [[cx - 6, cz - 5], [cx + 6, cz + 6]];
+    for (const [x, z] of floorSpots) {
+      const y = this.floorY(x, z) + 1;
       this.set(x, y, z, TURNSTONE);
-      this.turnstones.push({ x, y, z });
-      placed++;
+      this.turnstones.push({ x, y, z, face: 'floor' });
     }
+    // Ceiling stones (gravity up): they hang just under the ceiling shell.
+    const ceilY = H - 3;
+    for (const [x, z] of [[cx - 5, cz + 5], [cx + 5, cz - 5]]) {
+      this.set(x, ceilY, z, TURNSTONE);
+      this.turnstones.push({ x, y: ceilY, z, face: 'ceiling' });
+    }
+    // Wall stones (gravity east / west): they sit against the inner shell.
+    const midY = 10;
+    const westX = 2, eastX = W - 3;
+    this.set(westX, midY, cz, TURNSTONE);
+    this.turnstones.push({ x: westX, y: midY, z: cz, face: 'west' });
+    this.set(eastX, midY, cz, TURNSTONE);
+    this.turnstones.push({ x: eastX, y: midY, z: cz, face: 'east' });
 
-    // Beacon at center
-    const by = this.surfaceY(cx, cz) + 1;
-    this.set(cx, by, cz, BEACON);
-    this.beaconPos = { x: cx, y: by, z: cz };
+    // ---- Beacon on a small plinth at the centre floor.
+    const by = this.floorY(cx + 3, cz + 3) + 1;
+    this.set(cx + 3, by, cz + 3, BEACON);
+    this.beaconPos = { x: cx + 3, y: by, z: cz + 3 };
 
-    // Add some water around the island (below)
-    for (let x = 0; x < this.W; x++) {
-      for (let z = 0; z < this.D; z++) {
-        for (let y = 0; y < WATER_LEVEL; y++) {
-          if (this.get(x, y, z) === AIR) this.set(x, y, z, WATER);
-        }
-      }
+    // Validate every stone is a real, reachable-in-air cell.
+    this.turnstones = this.turnstones.filter((t) => this.get(t.x, t.y, t.z) === TURNSTONE);
+    if (this.turnstones.length !== SEED_COUNT) {
+      console.warn(`turnstone count ${this.turnstones.length}/${SEED_COUNT}`);
+    }
+    if (this.get(this.beaconPos.x, this.beaconPos.y, this.beaconPos.z) === AIR) {
+      this.set(this.beaconPos.x, this.beaconPos.y, this.beaconPos.z, BEACON);
     }
   }
 
-  surfaceY(x, z) {
-    for (let y = this.H - 1; y >= 0; y--) {
+  // Highest solid block reachable from inside the cube (ignores the ceiling shell).
+  floorY(x, z) {
+    for (let y = this.H - 3; y >= 1; y--) {
       if (this.get(x, y, z) !== AIR) return y;
     }
-    return -1;
+    return 0;
   }
 
-  // Check if a block position is solid
-  isSolid(x, y, z) {
-    const id = this.get(Math.floor(x), Math.floor(y), Math.floor(z));
-    return id !== AIR && id !== WATER && id !== LEAVES;
+  // Spawn: on the floor near the beacon, feet on the surface.
+  spawn() {
+    const sx = Math.floor(this.W / 2) + 4;
+    const sz = Math.floor(this.D / 2) + 4;
+    return { x: sx + 0.5, y: this.floorY(sx, sz) + 1.1, z: sz + 0.5 };
   }
 }
